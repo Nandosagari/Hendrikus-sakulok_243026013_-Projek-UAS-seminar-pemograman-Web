@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEMINARIFY Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f1f5f9;display:flex;}
+.sidebar{width:260px;height:100vh;background:linear-gradient(180deg,#0f172a,#1e293b);color:white;padding:25px;position:fixed;}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:40px;}
+.logo h2{font-size:28px;}
+.logo i{color:#38bdf8;font-size:28px;}
+.menu{list-style:none;}
+.menu li{margin:15px 0;}
+.menu a{color:white;text-decoration:none;display:flex;align-items:center;gap:15px;padding:14px;border-radius:12px;transition:0.3s;}
+.menu a:hover,.menu a.active-menu{background:#2563eb;}
+.main{margin-left:260px;width:100%;padding:30px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;}
+.topbar h1{color:#0f172a;font-size:35px;}
+.profile{background:white;padding:12px 20px;border-radius:15px;display:flex;align-items:center;gap:15px;}
+.profile img{width:50px;height:50px;border-radius:50%;}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:30px;}
+.card{background:white;padding:25px;border-radius:20px;position:relative;box-shadow:0 5px 15px rgba(0,0,0,0.05);}
+.card i{position:absolute;right:20px;top:20px;font-size:40px;opacity:0.2;}
+.card h3{color:#64748b;margin-bottom:10px;}
+.card h1{font-size:35px;}
+.blue{border-left:6px solid #2563eb;}
+.green{border-left:6px solid #10b981;}
+.orange{border-left:6px solid #f59e0b;}
+.content{background:white;padding:25px;border-radius:20px;box-shadow:0 5px 15px rgba(0,0,0,0.05);}
+.section{display:none;}
+.active{display:block;}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-bottom:20px;}
+.form-group{display:flex;flex-direction:column;gap:8px;}
+.form-group label{font-size:13px;font-weight:600;}
+.form-group input,.form-group select{padding:12px;border:1px solid #ddd;border-radius:10px;outline:none;}
+button{padding:12px 20px;border:none;background:#2563eb;color:white;border-radius:10px;cursor:pointer;font-weight:600;}
+button:hover{background:#1d4ed8;}
+.btn-edit{padding:6px 12px;background:#f59e0b;color:white;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;margin-right:4px;}
+.btn-edit:hover{background:#d97706;}
+.btn-hapus{padding:6px 12px;background:#ef4444;color:white;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:600;}
+.btn-hapus:hover{background:#dc2626;}
+.table-wrapper{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;margin-top:20px;}
+table th{background:#eff6ff;color:#1e3a8a;padding:14px;}
+table td{padding:14px;border-bottom:1px solid #eee;text-align:center;}
+canvas{margin-top:30px;}
+.badge-lunas{background:#dcfce7;color:#166534;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+.badge-pending{background:#fef9c3;color:#854d0e;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <div class="logo">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <h2>SEMINARIFY</h2>
+    </div>
+    <ul class="menu">
+        <li><a href="#" class="active-menu" onclick="showSection('dashboard',this)"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="#" onclick="showSection('acara',this)"><i class="fa-solid fa-calendar-days"></i> Acara</a></li>
+        <li><a href="#" onclick="showSection('peserta',this)"><i class="fa-solid fa-users"></i> Peserta</a></li>
+        <li><a href="#" onclick="showSection('pembayaran',this)"><i class="fa-solid fa-wallet"></i> Pembayaran</a></li>
+    </ul>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="topbar">
+        <div>
+            <h1>Dashboard Seminar</h1>
+            <p>Portal Seminar & Sertifikasi</p>
+        </div>
+        <div class="profile">
+            <img src="https://i.pravatar.cc/100" alt="">
+            <div><h4>Administrator</h4><small>Panitia</small></div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="section active">
+        <div class="cards">
+            <div class="card blue">
+                <h3>Total Acara</h3><h1 id="totalAcara">0</h1>
+                <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="card green">
+                <h3>Total Peserta</h3><h1 id="totalPeserta">0</h1>
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="card orange">
+                <h3>Pendapatan</h3><h1 id="totalPendapatan">Rp 0</h1>
+                <i class="fa-solid fa-wallet"></i>
+            </div>
+        </div>
+        <div class="content">
+            <canvas id="myChart"></canvas>
+        </div>
+    </div>
+
+    <!-- ACARA -->
+    <div id="acara" class="section">
+        <div class="content">
+            <h2>Tambah Acara</h2><br>
+            <input type="hidden" id="editAcaraId">
+            <div class="form-grid">
+                <div class="form-group"><label>Nama Acara</label><input type="text" id="namaAcara"></div>
+                <div class="form-group"><label>Tanggal</label><input type="date" id="tanggalAcara"></div>
+                <div class="form-group"><label>Kapasitas</label><input type="number" id="kapasitasAcara"></div>
+                <div class="form-group"><label>Nama Pembicara</label><input type="text" id="namaPembicara"></div>
+                <div class="form-group"><label>Waktu Mulai</label><input type="time" id="waktuMulaiPembicara"></div>
+                <div class="form-group"><label>Waktu Selesai</label><input type="time" id="waktuSelesaiPembicara"></div>
+            </div>
+            <button id="btnAcara" onclick="simpanAcara()">Tambah Acara</button>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>No</th><th>Nama</th><th>Tanggal</th><th>Kapasitas</th><th>Pembicara</th><th>Waktu</th><th>Aksi</th></tr></thead>
+                    <tbody id="tableAcara"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PESERTA -->
+    <div id="peserta" class="section">
+        <div class="content">
+            <h2>Tambah Peserta</h2><br>
+            <input type="hidden" id="editPesertaId">
+            <div class="form-grid">
+                <div class="form-group"><label>Nama</label><input type="text" id="namaPeserta"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="emailPeserta"></div>
+                <div class="form-group"><label>No Telepon</label><input type="text" id="noTelpPeserta"></div>
+                <div class="form-group"><label>Universitas</label><input type="text" id="universitasPeserta"></div>
+                <div class="form-group"><label>Fakultas</label><input type="text" id="fakultasPeserta"></div>
+                <div class="form-group">
+                    <label>Semester</label>
+                    <select id="semesterPeserta">
+                        <option value="">Pilih</option>
+                        <option>1</option><option>2</option><option>3</option><option>4</option>
+                        <option>5</option><option>6</option><option>7</option><option>8</option>
+                    </select>
+                </div>
+            </div>
+            <button id="btnPeserta" onclick="simpanPeserta()">Tambah Peserta</button>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>No</th><th>Nama</th><th>Email</th><th>No HP</th><th>Universitas</th><th>Fakultas</th><th>Semester</th><th>Aksi</th></tr></thead>
+                    <tbody id="tablePeserta"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- PEMBAYARAN -->
+    <div id="pembayaran" class="section">
+        <div class="content">
+            <h2>Tambah Pembayaran</h2><br>
+            <input type="hidden" id="editPembayaranId">
+            <div class="form-grid">
+                <div class="form-group"><label>Nama Peserta</label><input type="text" id="namaBayar"></div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="statusBayar">
+                        <option value="">Pilih</option>
+                        <option>Lunas</option>
+                        <option>Pending</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Jumlah</label><input type="number" id="jumlahBayar"></div>
+            </div>
+            <button id="btnPembayaran" onclick="simpanPembayaran()">Tambah Pembayaran</button>
+            <div class="table-wrapper">
+                <table>
+                    <thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Jumlah</th><th>Aksi</th></tr></thead>
+                    <tbody id="tablePembayaran"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ========================= CONFIG =========================
+// Sesuaikan BASE_URL dengan alamat server Anda
+const BASE_URL = 'http://localhost:3000/api';
+
+// ========================= NAVIGATION =========================
+function showSection(id, el){
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.menu a').forEach(a => a.classList.remove('active-menu'));
+    el.classList.add('active-menu');
+}
+
+// ========================= FETCH HELPER =========================
+async function apiFetch(path, method='GET', body=null){
+    const opts = { method, headers:{'Content-Type':'application/json'} };
+    if(body) opts.body = JSON.stringify(body);
+    const res  = await fetch(BASE_URL + path, opts);
+    return res.json();
+}
+
+// =============================================================
+//  ACARA
+// =============================================================
+async function loadAcara(){
+    const res = await apiFetch('/acara');
+    const table = document.getElementById('tableAcara');
+    if(!res.success || !res.data.length){
+        table.innerHTML='<tr><td colspan="7">Belum ada data acara</td></tr>'; return;
+    }
+    table.innerHTML = res.data.map((item,i)=>`
+        <tr>
+            <td>${i+1}</td><td>${item.nama}</td><td>${item.tanggal}</td>
+            <td>${item.kapasitas}</td><td>${item.nama_pembicara}</td>
+            <td>${item.waktu_mulai} - ${item.waktu_selesai}</td>
+            <td>
+                <button class="btn-edit" onclick="editAcara(${item.id},'${item.nama}','${item.tanggal}',${item.kapasitas},'${item.nama_pembicara}','${item.waktu_mulai}','${item.waktu_selesai}')">Edit</button>
+                <button class="btn-hapus" onclick="hapusAcara(${item.id})">Hapus</button>
+            </td>
+        </tr>`).join('');
+}
+
+async function simpanAcara(){
+    const id     = document.getElementById('editAcaraId').value;
+    const body   = {
+        nama:          document.getElementById('namaAcara').value.trim(),
+        tanggal:       document.getElementById('tanggalAcara').value,
+        kapasitas:     document.getElementById('kapasitasAcara').value,
+        namaPembicara: document.getElementById('namaPembicara').value.trim(),
+        waktuMulai:    document.getElementById('waktuMulaiPembicara').value,
+        waktuSelesai:  document.getElementById('waktuSelesaiPembicara').value,
+    };
+    if(!body.nama||!body.tanggal||!body.kapasitas||!body.namaPembicara||!body.waktuMulai||!body.waktuSelesai){
+        alert('Harap isi semua data acara!'); return;
+    }
+    const res = id
+        ? await apiFetch(`/acara/${id}`, 'PUT', body)
+        : await apiFetch('/acara', 'POST', body);
+    alert(res.message);
+    resetAcara();
+    loadAcara();
+    updateDashboard();
+}
+
+function editAcara(id, nama, tanggal, kapasitas, namaPembicara, waktuMulai, waktuSelesai){
+    document.getElementById('editAcaraId').value              = id;
+    document.getElementById('namaAcara').value                = nama;
+    document.getElementById('tanggalAcara').value             = tanggal;
+    document.getElementById('kapasitasAcara').value           = kapasitas;
+    document.getElementById('namaPembicara').value            = namaPembicara;
+    document.getElementById('waktuMulaiPembicara').value      = waktuMulai;
+    document.getElementById('waktuSelesaiPembicara').value    = waktuSelesai;
+    document.getElementById('btnAcara').innerText             = 'Simpan Perubahan';
+}
+
+async function hapusAcara(id){
+    if(!confirm('Yakin hapus acara?')) return;
+    const res = await apiFetch(`/acara/${id}`, 'DELETE');
+    alert(res.message);
+    loadAcara();
+    updateDashboard();
+}
+
+function resetAcara(){
+    ['editAcaraId','namaAcara','tanggalAcara','kapasitasAcara','namaPembicara','waktuMulaiPembicara','waktuSelesaiPembicara']
+        .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('btnAcara').innerText = 'Tambah Acara';
+}
+
+// =============================================================
+//  PESERTA
+// =============================================================
+async function loadPeserta(){
+    const res = await apiFetch('/peserta');
+    const table = document.getElementById('tablePeserta');
+    if(!res.success || !res.data.length){
+        table.innerHTML='<tr><td colspan="8">Belum ada data peserta</td></tr>'; return;
+    }
+    table.innerHTML = res.data.map((item,i)=>`
+        <tr>
+            <td>${i+1}</td><td>${item.nama}</td><td>${item.email}</td>
+            <td>${item.no_telp||'-'}</td><td>${item.universitas||'-'}</td>
+            <td>${item.fakultas||'-'}</td><td>${item.semester||'-'}</td>
+            <td>
+                <button class="btn-edit" onclick="editPeserta(${item.id},'${item.nama}','${item.email}','${item.no_telp||''}','${item.universitas||''}','${item.fakultas||''}','${item.semester||''}')">Edit</button>
+                <button class="btn-hapus" onclick="hapusPeserta(${item.id})">Hapus</button>
+            </td>
+        </tr>`).join('');
+}
+
+async function simpanPeserta(){
+    const id   = document.getElementById('editPesertaId').value;
+    const body = {
+        nama:        document.getElementById('namaPeserta').value.trim(),
+        email:       document.getElementById('emailPeserta').value.trim(),
+        noTelp:      document.getElementById('noTelpPeserta').value.trim(),
+        universitas: document.getElementById('universitasPeserta').value.trim(),
+        fakultas:    document.getElementById('fakultasPeserta').value.trim(),
+        semester:    document.getElementById('semesterPeserta').value,
+    };
+    if(!body.nama||!body.email){ alert('Nama dan email wajib diisi!'); return; }
+    const res = id
+        ? await apiFetch(`/peserta/${id}`, 'PUT', body)
+        : await apiFetch('/peserta', 'POST', body);
+    alert(res.message);
+    resetPeserta();
+    loadPeserta();
+    updateDashboard();
+}
+
+function editPeserta(id, nama, email, noTelp, universitas, fakultas, semester){
+    document.getElementById('editPesertaId').value    = id;
+    document.getElementById('namaPeserta').value      = nama;
+    document.getElementById('emailPeserta').value     = email;
+    document.getElementById('noTelpPeserta').value    = noTelp;
+    document.getElementById('universitasPeserta').value = universitas;
+    document.getElementById('fakultasPeserta').value  = fakultas;
+    document.getElementById('semesterPeserta').value  = semester;
+    document.getElementById('btnPeserta').innerText   = 'Simpan Perubahan';
+}
+
+async function hapusPeserta(id){
+    if(!confirm('Yakin ingin menghapus peserta ini?')) return;
+    const res = await apiFetch(`/peserta/${id}`, 'DELETE');
+    alert(res.message);
+    loadPeserta();
+    updateDashboard();
+}
+
+function resetPeserta(){
+    ['editPesertaId','namaPeserta','emailPeserta','noTelpPeserta','universitasPeserta','fakultasPeserta','semesterPeserta']
+        .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('btnPeserta').innerText = 'Tambah Peserta';
+}
+
+// =============================================================
+//  PEMBAYARAN
+// =============================================================
+async function loadPembayaran(){
+    const res = await apiFetch('/pembayaran');
+    const table = document.getElementById('tablePembayaran');
+    if(!res.success || !res.data.length){
+        table.innerHTML='<tr><td colspan="5">Belum ada data pembayaran</td></tr>'; return;
+    }
+    table.innerHTML = res.data.map((item,i)=>{
+        const badge = item.status==='Lunas'
+            ? '<span class="badge-lunas">Lunas</span>'
+            : '<span class="badge-pending">Pending</span>';
+        return `<tr>
+            <td>${i+1}</td><td>${item.nama}</td><td>${badge}</td>
+            <td>Rp ${parseInt(item.jumlah).toLocaleString('id-ID')}</td>
+            <td>
+                <button class="btn-edit" onclick="editPembayaran(${item.id},'${item.nama}','${item.status}',${item.jumlah})">Edit</button>
+                <button class="btn-hapus" onclick="hapusPembayaran(${item.id})">Hapus</button>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+async function simpanPembayaran(){
+    const id   = document.getElementById('editPembayaranId').value;
+    const body = {
+        nama:   document.getElementById('namaBayar').value.trim(),
+        status: document.getElementById('statusBayar').value,
+        jumlah: document.getElementById('jumlahBayar').value,
+    };
+    if(!body.nama||!body.status||!body.jumlah){ alert('Harap isi semua data pembayaran!'); return; }
+    const res = id
+        ? await apiFetch(`/pembayaran/${id}`, 'PUT', body)
+        : await apiFetch('/pembayaran', 'POST', body);
+    alert(res.message);
+    resetPembayaran();
+    loadPembayaran();
+    updateDashboard();
+}
+
+function editPembayaran(id, nama, status, jumlah){
+    document.getElementById('editPembayaranId').value  = id;
+    document.getElementById('namaBayar').value         = nama;
+    document.getElementById('statusBayar').value       = status;
+    document.getElementById('jumlahBayar').value       = jumlah;
+    document.getElementById('btnPembayaran').innerText = 'Simpan Perubahan';
+}
+
+async function hapusPembayaran(id){
+    if(!confirm('Yakin ingin menghapus pembayaran ini?')) return;
+    const res = await apiFetch(`/pembayaran/${id}`, 'DELETE');
+    alert(res.message);
+    loadPembayaran();
+    updateDashboard();
+}
+
+function resetPembayaran(){
+    ['editPembayaranId','namaBayar','statusBayar','jumlahBayar']
+        .forEach(id => document.getElementById(id).value = '');
+    document.getElementById('btnPembayaran').innerText = 'Tambah Pembayaran';
+}
+
+// =============================================================
+//  DASHBOARD
+// =============================================================
+let myChart = null;
+async function updateDashboard(){
+    const res = await apiFetch('/dashboard');
+    if(!res.success) return;
+    const d = res.data;
+    document.getElementById('totalAcara').innerText     = d.totalAcara;
+    document.getElementById('totalPeserta').innerText   = d.totalPeserta;
+    document.getElementById('totalPendapatan').innerText= 'Rp ' + parseInt(d.totalPendapatan).toLocaleString('id-ID');
+
+    const ctx = document.getElementById('myChart');
+    if(myChart) myChart.destroy();
+    myChart = new Chart(ctx, {
+        type: 'bar',
+        data:{
+            labels:['Acara','Peserta','Pembayaran'],
+            datasets:[{
+                label:'Jumlah Data',
+                data:[d.totalAcara, d.totalPeserta, d.totalPembayaran],
+                backgroundColor:['#2563eb','#10b981','#f59e0b'],
+                borderRadius:8
+            }]
+        },
+        options:{ responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} }
+    });
+}
+
+// =============================================================
+//  INIT
+// =============================================================
+window.onload = function(){
+    loadAcara();
+    loadPeserta();
+    loadPembayaran();
+    updateDashboard();
+};
+</script>
+</body>
+</html>
